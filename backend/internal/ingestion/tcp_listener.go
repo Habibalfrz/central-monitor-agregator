@@ -43,10 +43,18 @@ func (l *TCPListener) Start(ctx context.Context) error {
 		for {
 			conn, err := listener.Accept()
 			if err != nil {
-				errChan <- err
+				select {
+				case errChan <- err:
+				case <-ctx.Done():
+				}
 				return
 			}
-			connChan <- conn
+			select {
+			case connChan <- conn:
+			case <-ctx.Done():
+				conn.Close()
+				return
+			}
 		}
 	}()
 
