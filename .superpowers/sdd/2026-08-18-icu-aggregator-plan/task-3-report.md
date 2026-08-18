@@ -23,3 +23,19 @@ All tests pass.
 
 ## Any concerns
 None at this time. Standard library usage is optimal and memory considerations (buffer reuse in loop, dropping under high pressure) are handled gracefully.
+
+### Fix Report
+
+**Finding:**
+- Goroutine Leak in `Start`: The background goroutine calling `listener.Accept()` will leak when the listener shuts down because it blocked trying to send on unbuffered `errChan` or `connChan` after the main loop exited.
+
+**Resolution:**
+- Modified the background goroutine to use `select` blocks when sending on `errChan` and `connChan`.
+- The `select` blocks include a `case <-ctx.Done():` to ensure the goroutine can exit safely if the context is cancelled, preventing the leak.
+- Added a `conn.Close()` on the `<-ctx.Done()` branch when accepting a connection right during cancellation to avoid leaking the connection itself.
+
+**Verification:**
+- Ran `go test ./internal/ingestion/... -v` which passed successfully.
+
+**Commit:**
+- `bf54535 fix: resolve goroutine leak in TCP listener on shutdown`
