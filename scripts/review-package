@@ -1,0 +1,21 @@
+#!/bin/bash
+PLAN_FILE=$1
+BASE=$2
+HEAD=$3
+
+BASENAME=$(basename "$PLAN_FILE" .md)
+WORKSPACE=".superpowers/sdd/$BASENAME"
+mkdir -p "$WORKSPACE"
+
+PKG_FILE="$WORKSPACE/review-${BASE:0:7}-${HEAD:0:7}.txt"
+
+echo "=== COMMITS ===" > "$PKG_FILE"
+git log --oneline ${BASE}..${HEAD} >> "$PKG_FILE"
+echo "" >> "$PKG_FILE"
+echo "=== STATS ===" >> "$PKG_FILE"
+git diff --stat ${BASE}..${HEAD} >> "$PKG_FILE"
+echo "" >> "$PKG_FILE"
+echo "=== DIFF ===" >> "$PKG_FILE"
+git diff -U10 ${BASE}..${HEAD} >> "$PKG_FILE"
+
+echo "$PKG_FILE"
