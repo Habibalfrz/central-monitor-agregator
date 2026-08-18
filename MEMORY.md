@@ -1,3 +1,4 @@
 - [Master Architecture](docs/architecture/master-architecture-icu.md) — Comprehensive technical architecture for the ICU Central Monitor Aggregator, including Golang backend, React frontend, PostgreSQL+TimescaleDB, and MQTT bridging details.
 - [Implementation Plan](docs/superpowers/plans/2026-08-18-icu-aggregator-plan.md) — Step-by-step tasks to implement the ICU Aggregator system using Go, React, and Docker.
 - [project-icu-aggregator-architecture](.claude/projects/-Users-habibalfrz-Project-system-agregator-icu/memory/project-icu-aggregator-architecture.md) — hook
+- [Milestone 1 Completed] Setup Workspace & Monorepo (backend go, frontend vue3)
