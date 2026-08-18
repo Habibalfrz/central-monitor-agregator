@@ -1,6 +1,0 @@
-#!/bin/bash
-PLAN_FILE=$1
-BASENAME=$(basename "$PLAN_FILE" .md)
-WORKSPACE=".superpowers/sdd/$BASENAME"
-mkdir -p "$WORKSPACE"
-echo "$WORKSPACE"
