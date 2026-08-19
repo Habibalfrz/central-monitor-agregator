@@ -35,3 +35,9 @@
 21. Refactored layout in `frontend/src/components/BedMonitorCard.vue`. Implemented CSS Grid for the primary card container and Flex column with `min-height: 0` for waveforms, entirely eliminating clipping and overflow issues.
 22. Applied a dark digital ICU aesthetic. Used `Roboto Mono`/`Courier New` fonts, increased numeric metric size significantly, removed unnecessary padded borders, and added neon-style `text-shadow` bloom effects referencing `currentColor`.
 23. Updated `frontend/src/components/WaveformCanvas.vue` to use `ResizeObserver`. This actively synchronizes the internal `canvas.width` and `canvas.height` with its DOM client dimensions, ensuring the drawing engine remains perfectly sharp on fluid window resizing.
+
+# Progress Update - Milestone 3 (Design Polish)
+
+24. Refined styling in `frontend/src/components/BedMonitorCard.vue` to achieve a flat, clean, and solid aesthetic typical of high-end clinical monitors (e.g., Mindray).
+25. Completely stripped out glowing `text-shadow` effects, replacing them with stark, sharp, contrasting colors against a pure `#000` background.
+26. Unified typography under bold monospace with `-webkit-font-smoothing: antialiased` for maximum legibility. Removed redundant nested borders, retaining only a single structural divider.
