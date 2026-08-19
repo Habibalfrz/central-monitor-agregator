@@ -22,3 +22,10 @@
 14. Created `frontend/src/types/canonical.ts` establishing strict TypeScript interfaces (`MedicalEvent`, `NumericData`, `WaveformData`) reflecting the backend canonical structure.
 15. Implemented `frontend/src/composables/useWebsocket.ts` wrapping native browser WebSocket with an auto-reconnect strategy (3 seconds backoff timeout) to handle backend restarts seamlessly.
 16. Added `frontend/src/stores/vitalsStore.ts` using Pinia Setup Store. It manages incoming JSON payloads, updates `NumericData` indexed by `bed_id`, and explicitly bypasses `WaveformData` to avoid unnecessary Vue reactivity overheads on large arrays.
+
+# Progress Update - Milestone 3 (Part 2)
+
+17. Implemented `frontend/src/components/WaveformCanvas.vue` using native HTML5 Canvas and `requestAnimationFrame` for high-performance rendering.
+18. Implemented a realistic sweep/erase bar algorithm handling data from custom DOM events, buffered safely using bounded arrays to reduce GC.
+19. Created `frontend/src/components/BedMonitorCard.vue` as a highly modular card supporting grid layouts, mapping directly to specific `bedId` props via the Pinia store.
+20. Integrated everything in `frontend/src/views/DashboardView.vue` as a solid Proof of Concept display targeting the TCP fallback bed ID.

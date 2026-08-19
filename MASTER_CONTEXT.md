@@ -60,9 +60,9 @@ Fokus: Mengganti Dummy Parser dengan Parser HL7 yang pragmatis dan toleran terha
 
 [x] Pinia State Management (vitalsStore.ts).
 
-[ ] Single Bed View UI.
+[x] Single Bed View UI.
 
-[ ] Integrasi HTML5 Canvas (<WaveformCanvas />) via requestAnimationFrame.
+[x] Integrasi HTML5 Canvas (<WaveformCanvas />) via requestAnimationFrame.
 
 ⚪ Milestone 4 & 5: Database & Deployment - Pending
 [ ] TimescaleDB Buffered Writer.
