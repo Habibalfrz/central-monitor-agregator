@@ -10,29 +10,29 @@
       <div class="waveforms-section">
         <!-- We can dynamically list waveforms here later, but for PoC we hardcode two essential ones -->
         <div class="waveform-wrapper">
-          <div class="signal-label" style="color: #00ff00;">ECG_I</div>
-          <WaveformCanvas :bed-id="bedId" waveform-type="ECG_I" color="#00ff00" />
+          <div class="signal-label" style="color: #00FF00;">ECG_I</div>
+          <WaveformCanvas :bed-id="bedId" waveform-type="ECG_I" color="#00FF00" />
         </div>
         <div class="waveform-wrapper">
-          <div class="signal-label" style="color: #00ffff;">PLETH</div>
-          <WaveformCanvas :bed-id="bedId" waveform-type="PLETH" color="#00ffff" />
+          <div class="signal-label" style="color: #00BFFF;">PLETH</div>
+          <WaveformCanvas :bed-id="bedId" waveform-type="PLETH" color="#00BFFF" />
         </div>
       </div>
 
       <!-- Numerics Area (Right) -->
       <div class="numerics-section">
-        <div class="numeric-tile" style="color: #00ff00;">
+        <div class="numeric-tile" style="color: #00FF00;">
           <div class="numeric-label">HR</div>
           <div class="numeric-value">{{ formatValue('HR') }}</div>
         </div>
         
-        <div class="numeric-tile" style="color: #00ffff;">
+        <div class="numeric-tile" style="color: #00BFFF;">
           <div class="numeric-label">SpO2</div>
           <div class="numeric-value">{{ formatValue('SpO2') }}</div>
           <div class="numeric-label-sub">%</div>
         </div>
 
-        <div class="numeric-tile" style="color: #ffaa00;">
+        <div class="numeric-tile" style="color: #FFA500;">
           <div class="numeric-label">NIBP</div>
           <div class="numeric-value-small">
             {{ formatValue('NIBP_SYS') }} / {{ formatValue('NIBP_DIA') }}
@@ -70,31 +70,31 @@ const formatValue = (key: string): string => {
 
 <style scoped>
 .bed-card {
-  background-color: #000; /* Deep black for true monitor aesthetic */
-  border: 1px solid #222; /* Very thin, subtle border */
-  border-radius: 8px;
+  background-color: #000000;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  height: 450px; /* Slightly taller to accommodate large text */
+  height: 450px; 
   color: white;
-  font-family: 'Roboto Mono', 'Courier New', Courier, monospace; /* Digital typography */
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  font-family: 'Roboto Mono', 'Courier New', Courier, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .bed-header {
-  background-color: #050505;
-  padding: 6px 16px;
+  background-color: #0A0A0A;
+  padding: 8px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #1a1a1a;
+  border-bottom: 1px solid #222;
 }
 
 .bed-title {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 700;
   color: #ddd;
 }
 
@@ -105,12 +105,10 @@ const formatValue = (key: string): string => {
 
 .monitor-grid {
   display: grid;
-  grid-template-columns: 1fr 280px; /* Fluid waveforms, fixed width numerics */
-  gap: 10px;
+  grid-template-columns: 1fr 280px; 
   flex: 1;
   overflow: hidden;
-  padding: 10px; /* Uniform padding inside the grid */
-  background-color: #050505;
+  background-color: #000000;
 }
 
 /* --- Waveforms --- */
@@ -118,16 +116,13 @@ const formatValue = (key: string): string => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  gap: 10px;
 }
 
 .waveform-wrapper {
   flex: 1;
-  min-height: 0; /* Crucial for flexbox so canvas doesn't overflow */
+  min-height: 0;
   position: relative;
-  background-color: #000; /* Pure black for canvas background */
-  border-radius: 4px;
-  border: 1px solid #111;
+  background-color: #000000;
   overflow: hidden;
 }
 
@@ -137,18 +132,16 @@ const formatValue = (key: string): string => {
   left: 10px;
   z-index: 10;
   font-size: 1.1rem;
-  font-weight: bold;
-  /* Neon glow effect inheriting from currentColor (set inline via style) */
-  text-shadow: 0 0 8px currentColor, 0 0 15px currentColor;
-  pointer-events: none; /* Let clicks pass through to canvas if needed */
+  font-weight: 700;
+  pointer-events: none;
 }
 
 /* --- Numerics --- */
 .numerics-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   overflow: hidden;
+  border-left: 1px solid #222; /* Single vertical divider */
 }
 
 .numeric-tile {
@@ -158,38 +151,36 @@ const formatValue = (key: string): string => {
   justify-content: center;
   align-items: flex-end;
   padding: 10px 20px;
-  background-color: #000; /* Pure black */
-  border: 1px solid #111;
-  border-radius: 4px;
+  background-color: #000000;
+  border-bottom: 1px solid #111; /* Extremely subtle separator between numbers, or can be removed */
+}
+
+.numeric-tile:last-child {
+  border-bottom: none;
 }
 
 .numeric-label {
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 700;
   align-self: flex-start;
   margin-bottom: -10px;
-  /* Neon glow */
-  text-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
 }
 
 .numeric-value {
-  font-size: 5rem; /* Massive font for standard vitals */
-  font-weight: bold;
+  font-size: 5rem;
+  font-weight: 700;
   line-height: 1.1;
-  text-shadow: 0 0 15px currentColor, 0 0 30px currentColor;
 }
 
 .numeric-value-small {
-  font-size: 3rem; /* Slightly smaller for NIBP multi-value */
-  font-weight: bold;
+  font-size: 3rem;
+  font-weight: 700;
   line-height: 1.2;
   margin-top: 10px;
-  text-shadow: 0 0 12px currentColor, 0 0 25px currentColor;
 }
 
 .numeric-label-sub {
   font-size: 1.2rem;
   margin-top: 0px;
-  text-shadow: 0 0 8px currentColor;
 }
 </style>
