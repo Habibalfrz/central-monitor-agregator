@@ -47,7 +47,7 @@ backend/
 🟡 Milestone 2.5: Universal Parser Integration (Fokus Eksekusi Saat Ini)
 Fokus: Mengganti Dummy Parser dengan Parser HL7 yang pragmatis dan toleran terhadap deviasi format.
 
-[x] Engine [ ] Engine & Interface Interface: Modifikasi engine.go untuk mendefinisikan interface Parser yang mengembalikan struct ParseResult.
+[x] Engine & Interface: Modifikasi engine.go untuk mendefinisikan interface Parser yang mengembalikan struct ParseResult.
 
 [x] Agnostic Dictionary: Buat mdc_mapper.go berisi map/dictionary kode MDC ke struktur kanonikal (exact & substring match).
 
