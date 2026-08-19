@@ -29,3 +29,9 @@
 18. Implemented a realistic sweep/erase bar algorithm handling data from custom DOM events, buffered safely using bounded arrays to reduce GC.
 19. Created `frontend/src/components/BedMonitorCard.vue` as a highly modular card supporting grid layouts, mapping directly to specific `bedId` props via the Pinia store.
 20. Integrated everything in `frontend/src/views/DashboardView.vue` as a solid Proof of Concept display targeting the TCP fallback bed ID.
+
+# Progress Update - Milestone 3 (Refinement)
+
+21. Refactored layout in `frontend/src/components/BedMonitorCard.vue`. Implemented CSS Grid for the primary card container and Flex column with `min-height: 0` for waveforms, entirely eliminating clipping and overflow issues.
+22. Applied a dark digital ICU aesthetic. Used `Roboto Mono`/`Courier New` fonts, increased numeric metric size significantly, removed unnecessary padded borders, and added neon-style `text-shadow` bloom effects referencing `currentColor`.
+23. Updated `frontend/src/components/WaveformCanvas.vue` to use `ResizeObserver`. This actively synchronizes the internal `canvas.width` and `canvas.height` with its DOM client dimensions, ensuring the drawing engine remains perfectly sharp on fluid window resizing.
