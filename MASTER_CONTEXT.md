@@ -56,9 +56,9 @@ Fokus: Mengganti Dummy Parser dengan Parser HL7 yang pragmatis dan toleran terha
 [x] TCP Injector: Ubah implementasi pada tcp_listener.go untuk menggunakan PragmaticHL7Parser dan mendistribusikan datanya ke EventBus.
 
 ⚪ Milestone 3: UI Vue 3 & Real-Time Waveform (Frontend) - Next
-[ ] WebSocket Composable (useWebsocket.ts).
+[x] WebSocket Composable (useWebsocket.ts).
 
-[ ] Pinia State Management (vitalsStore.ts).
+[x] Pinia State Management (vitalsStore.ts).
 
 [ ] Single Bed View UI.
 

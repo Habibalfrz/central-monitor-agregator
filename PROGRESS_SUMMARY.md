@@ -16,3 +16,9 @@
 11. Created `backend/internal/parser/pragmatic_hl7_test.go` and confirmed proper parsing of both waveforms and numerics, as well as correct fallback ID extraction when primary headers (PID/PV1) are missing.
 12. Modified `backend/internal/ingestion/tcp_listener.go` to instantiate and use `PragmaticHL7Parser` using the connection IP as a fallback identifier instead of `DummyParser`.
 13. Updated test payloads in `backend/internal/ingestion/tcp_listener_test.go` so they represent realistic HL7 string blocks rather than the arbitrary "dummy raw data" text used previously.
+
+# Progress Update - Milestone 3 (Part 1)
+
+14. Created `frontend/src/types/canonical.ts` establishing strict TypeScript interfaces (`MedicalEvent`, `NumericData`, `WaveformData`) reflecting the backend canonical structure.
+15. Implemented `frontend/src/composables/useWebsocket.ts` wrapping native browser WebSocket with an auto-reconnect strategy (3 seconds backoff timeout) to handle backend restarts seamlessly.
+16. Added `frontend/src/stores/vitalsStore.ts` using Pinia Setup Store. It manages incoming JSON payloads, updates `NumericData` indexed by `bed_id`, and explicitly bypasses `WaveformData` to avoid unnecessary Vue reactivity overheads on large arrays.
