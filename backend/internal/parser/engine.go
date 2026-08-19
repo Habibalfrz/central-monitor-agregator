@@ -7,9 +7,17 @@ import (
 	"sistem-icu-backend/internal/models"
 )
 
-// Parser defines the interface for converting raw device payloads into canonical models.
+// ParseResult encapsulates the result of parsing raw medical device data.
+// It contains any successfully parsed numerics and waveforms.
+type ParseResult struct {
+	Numerics  []models.Numeric
+	Waveforms []models.Waveform
+}
+
+// Parser defines the universal interface for converting raw device payloads
+// into canonical medical models regardless of the underlying protocol.
 type Parser interface {
-	Parse(raw []byte) ([]models.Numeric, []models.Waveform, error)
+	Parse(raw []byte) (ParseResult, error)
 }
 
 // DummyParser simulates a parser that generates synthetic data for testing.
@@ -29,7 +37,7 @@ func NewDummyParser(bedID, patientID string) *DummyParser {
 }
 
 // Parse ignores the raw input and returns synthetic data for testing purposes.
-func (p *DummyParser) Parse(raw []byte) ([]models.Numeric, []models.Waveform, error) {
+func (p *DummyParser) Parse(raw []byte) (ParseResult, error) {
 	now := time.Now()
 
 	// Generate synthetic Numeric data
@@ -61,5 +69,5 @@ func (p *DummyParser) Parse(raw []byte) ([]models.Numeric, []models.Waveform, er
 		},
 	}
 
-	return numerics, waveforms, nil
+	return ParseResult{Numerics: numerics, Waveforms: waveforms}, nil
 }

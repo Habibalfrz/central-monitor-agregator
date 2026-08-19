@@ -77,14 +77,14 @@ func (s *MQTTSubscriber) handleMessage(ctx context.Context, msg mqtt.Message) {
 	// In a real system, we might extract bed ID from the topic or payload
 	p := parser.NewDummyParser(topic, fmt.Sprintf("pat-%s", topic))
 
-	numerics, waveforms, err := p.Parse(msg.Payload())
+	result, err := p.Parse(msg.Payload())
 	if err != nil {
 		log.Printf("Error parsing MQTT data from topic %s: %v", topic, err)
 		return
 	}
 
 	// Publish to Main Event Bus
-	for _, numeric := range numerics {
+	for _, numeric := range result.Numerics {
 		select {
 		case s.EventBus.Numerics <- numeric:
 		case <-ctx.Done():
@@ -94,7 +94,7 @@ func (s *MQTTSubscriber) handleMessage(ctx context.Context, msg mqtt.Message) {
 		}
 	}
 
-	for _, waveform := range waveforms {
+	for _, waveform := range result.Waveforms {
 		select {
 		case s.EventBus.Waveforms <- waveform:
 		case <-ctx.Done():

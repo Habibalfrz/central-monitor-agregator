@@ -118,14 +118,14 @@ func (l *TCPListener) handleConnection(ctx context.Context, conn net.Conn) {
 
 		if n > 0 {
 			// Parse the raw bytes
-			numerics, waveforms, err := p.Parse(buffer[:n])
+			result, err := p.Parse(buffer[:n])
 			if err != nil {
 				log.Printf("Error parsing data from %s: %v", remoteAddr, err)
 				continue
 			}
 
 			// Publish to Main Event Bus
-			for _, numeric := range numerics {
+			for _, numeric := range result.Numerics {
 				select {
 				case l.EventBus.Numerics <- numeric:
 				case <-ctx.Done():
@@ -135,7 +135,7 @@ func (l *TCPListener) handleConnection(ctx context.Context, conn net.Conn) {
 				}
 			}
 
-			for _, waveform := range waveforms {
+			for _, waveform := range result.Waveforms {
 				select {
 				case l.EventBus.Waveforms <- waveform:
 				case <-ctx.Done():
