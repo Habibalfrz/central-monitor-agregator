@@ -7,3 +7,4 @@
 5. Adapted `backend/internal/ingestion/tcp_listener.go` and `backend/internal/ingestion/mqtt_subscriber.go` to correctly consume the updated `ParseResult`.
 6. Adjusted `backend/internal/parser/engine_test.go` to verify the modified `DummyParser`.
 7. All tests run perfectly and code is committed to branch `main`.
+8. Refactored `mdc_mapper.go` to use the standard library `strings.Contains` for improved readability.
