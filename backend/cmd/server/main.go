@@ -39,7 +39,7 @@ func main() {
 
 	// Initialize WebSocket Hub
 	hub := broadcast.NewHub()
-	
+
 	var wg sync.WaitGroup
 
 	// Start WebSocket Hub in a goroutine
@@ -53,15 +53,15 @@ func main() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		
+
 		mux := http.NewServeMux()
 		mux.Handle("/ws", hub)
-		
+
 		server := &http.Server{
 			Addr:    ":3000",
 			Handler: mux,
 		}
-		
+
 		// Run server in a goroutine so it doesn't block
 		go func() {
 			log.Println("WebSocket server starting on :3000/ws")
@@ -69,11 +69,11 @@ func main() {
 				log.Fatalf("WebSocket server error: %v", err)
 			}
 		}()
-		
+
 		// Wait for context cancellation to shutdown the server
 		<-ctx.Done()
 		log.Println("Shutting down WebSocket server...")
-		
+
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer shutdownCancel()
 		if err := server.Shutdown(shutdownCtx); err != nil {
@@ -108,7 +108,7 @@ func main() {
 
 	// Start TCP Listener
 	tcpListener := ingestion.TCPListener{
-		Port:     8080,
+		Port:     9000,
 		EventBus: mainEventBus,
 	}
 	wg.Add(1)
