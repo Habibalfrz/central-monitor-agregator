@@ -8,3 +8,11 @@
 6. Adjusted `backend/internal/parser/engine_test.go` to verify the modified `DummyParser`.
 7. All tests run perfectly and code is committed to branch `main`.
 8. Refactored `mdc_mapper.go` to use the standard library `strings.Contains` for improved readability.
+
+# Progress Update - Milestone 2.5 (Part 2)
+
+9. Implemented `backend/internal/parser/pragmatic_hl7.go` representing the pragmatic, regex/string-based HL7 parser logic. It successfully handles CR/LF variability and irregular OBX segments.
+10. Leveraged the newly minted `MDCMapper` in the parse loop to accurately convert known raw MDC strings to canonical names.
+11. Created `backend/internal/parser/pragmatic_hl7_test.go` and confirmed proper parsing of both waveforms and numerics, as well as correct fallback ID extraction when primary headers (PID/PV1) are missing.
+12. Modified `backend/internal/ingestion/tcp_listener.go` to instantiate and use `PragmaticHL7Parser` using the connection IP as a fallback identifier instead of `DummyParser`.
+13. Updated test payloads in `backend/internal/ingestion/tcp_listener_test.go` so they represent realistic HL7 string blocks rather than the arbitrary "dummy raw data" text used previously.

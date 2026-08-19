@@ -51,9 +51,9 @@ Fokus: Mengganti Dummy Parser dengan Parser HL7 yang pragmatis dan toleran terha
 
 [x] Agnostic Dictionary: Buat mdc_mapper.go berisi map/dictionary kode MDC ke struktur kanonikal (exact & substring match).
 
-[ ] Pragmatic HL7 Parser: Buat pragmatic_hl7.go yang mem-parsing data menggunakan standar manipulasi string/regex murni bawaan Go (tanpa library HL7 eksternal). Harus kebal terhadap perbedaan line-break (CR/LF) dan deviasi struktur OBX.
+[x] Pragmatic HL7 Parser: Buat pragmatic_hl7.go yang mem-parsing data menggunakan standar manipulasi string/regex murni bawaan Go (tanpa library HL7 eksternal). Harus kebal terhadap perbedaan line-break (CR/LF) dan deviasi struktur OBX.
 
-[ ] TCP Injector: Ubah implementasi pada tcp_listener.go untuk menggunakan PragmaticHL7Parser dan mendistribusikan datanya ke EventBus.
+[x] TCP Injector: Ubah implementasi pada tcp_listener.go untuk menggunakan PragmaticHL7Parser dan mendistribusikan datanya ke EventBus.
 
 ⚪ Milestone 3: UI Vue 3 & Real-Time Waveform (Frontend) - Next
 [ ] WebSocket Composable (useWebsocket.ts).
