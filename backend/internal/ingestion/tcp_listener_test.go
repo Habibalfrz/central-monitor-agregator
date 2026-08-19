@@ -61,7 +61,7 @@ func TestTCPListener(t *testing.T) {
 	defer conn.Close()
 
 	// Send some dummy data
-	testData := []byte("dummy raw data")
+	testData := []byte("OBX|1|NM|12345^MDC_ECG_HEART_RATE^MDC||85|bpm|||||R\nOBX|2|WAV|12345^MDC_ECG_ELEC_POTL_I^MDC||-10 0 10 20||||||R\n")
 	_, err = conn.Write(testData)
 	if err != nil {
 		t.Fatalf("Failed to write to connection: %v", err)

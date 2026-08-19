@@ -89,7 +89,7 @@ func (l *TCPListener) handleConnection(ctx context.Context, conn net.Conn) {
 	// Instantiate one parser per connection as noted in Task 2 review
 	// to avoid concurrent access issues with the DummyParser's random generator.
 	// We use the remote address as a simulated BedID/PatientID for now.
-	p := parser.NewDummyParser(remoteAddr, fmt.Sprintf("pat-%s", remoteAddr))
+	p := parser.NewPragmaticHL7Parser(remoteAddr)
 
 	buffer := make([]byte, 4096)
 
