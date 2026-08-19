@@ -1,13 +1,21 @@
 <template>
-  <div>
-    <router-view />
-  </div>
+  <RouterView />
 </template>
 
 <script setup lang="ts">
-// Main app component
+import { RouterView } from 'vue-router'
 </script>
 
 <style>
-/* Global styles */
+/* Global resets */
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+}
+* {
+  box-sizing: border-box;
+}
 </style>

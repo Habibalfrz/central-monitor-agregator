@@ -27,7 +27,7 @@ export const useVitalsStore = defineStore('vitals', () => {
         // to a dedicated EventTarget or custom event bus for waveform rendering.
         
         // E.g., dispatching a DOM event for canvas to pick up 
-        // window.dispatchEvent(new CustomEvent('waveform-data', { detail: event.waveform }));
+        window.dispatchEvent(new CustomEvent('waveform-data', { detail: event.waveform }));
       }
     } catch (e) {
       console.error('[vitalsStore] Failed to parse incoming data:', e);
