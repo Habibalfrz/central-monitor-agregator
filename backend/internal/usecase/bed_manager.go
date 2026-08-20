@@ -135,7 +135,7 @@ func (bm *bedManagerImpl) GetBedState(bedID string) (*models.BedState, bool) {
 // StartWatchdog starts a background goroutine to monitor bed states and mark them as disconnected if they time out.
 func (bm *bedManagerImpl) StartWatchdog(ctx context.Context) {
 	go func() {
-		ticker := time.NewTicker(bm.timeout / 2)
+		ticker := time.NewTicker(5 * time.Second)
 		defer ticker.Stop()
 
 		for {
