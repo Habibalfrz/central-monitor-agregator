@@ -13,6 +13,7 @@ import (
 	"sistem-icu-backend/internal/broadcast"
 	"sistem-icu-backend/internal/ingestion"
 	"sistem-icu-backend/internal/models"
+	"sistem-icu-backend/internal/usecase"
 )
 
 func main() {
@@ -39,6 +40,10 @@ func main() {
 
 	// Initialize WebSocket Hub
 	hub := broadcast.NewHub()
+
+	// Initialize BedManager
+	bedManager := usecase.NewBedManager(15*time.Second, hub.Broadcast)
+	go bedManager.StartWatchdog(ctx)
 
 	var wg sync.WaitGroup
 
@@ -89,25 +94,9 @@ func main() {
 		for {
 			select {
 			case num := <-mainEventBus.Numerics:
-				event := models.Event{
-					Type:    models.EventTypeNumeric,
-					Numeric: &num,
-				}
-				select {
-				case hub.Broadcast <- event:
-				default:
-					log.Println("Warning: WebSocket broadcast channel full, dropping numeric")
-				}
+				bedManager.UpdateFromNumeric(&num)
 			case wave := <-mainEventBus.Waveforms:
-				event := models.Event{
-					Type:     models.EventTypeWaveform,
-					Waveform: &wave,
-				}
-				select {
-				case hub.Broadcast <- event:
-				default:
-					log.Println("Warning: WebSocket broadcast channel full, dropping waveform")
-				}
+				bedManager.UpdateFromWaveform(&wave)
 			case <-ctx.Done():
 				return
 			}
