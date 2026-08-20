@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"sistem-icu-backend/internal/models"
 )
 
 const (
@@ -27,7 +26,7 @@ var upgrader = websocket.Upgrader{
 type Hub struct {
 	clients    map[*websocket.Conn]bool
 	clientsMu  sync.RWMutex
-	Broadcast  chan models.Event
+	Broadcast  chan interface{}
 	register   chan *websocket.Conn
 	unregister chan *websocket.Conn
 	stop       chan struct{}
@@ -37,7 +36,7 @@ type Hub struct {
 func NewHub() *Hub {
 	return &Hub{
 		clients:    make(map[*websocket.Conn]bool),
-		Broadcast:  make(chan models.Event, 256), // Buffer the broadcast channel
+		Broadcast:  make(chan interface{}, 256), // Buffer the broadcast channel
 		register:   make(chan *websocket.Conn),
 		unregister: make(chan *websocket.Conn),
 		stop:       make(chan struct{}),
