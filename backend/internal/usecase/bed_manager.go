@@ -21,11 +21,11 @@ type bedManagerImpl struct {
 	states        map[string]*models.BedState
 	mu            sync.RWMutex
 	timeout       time.Duration
-	broadcastChan chan<- interface{}
+	broadcastChan chan<- models.Event
 }
 
 // NewBedManager creates a new BedManager.
-func NewBedManager(timeout time.Duration, broadcastChan chan<- interface{}) BedManager {
+func NewBedManager(timeout time.Duration, broadcastChan chan<- models.Event) BedManager {
 	return &bedManagerImpl{
 		states:        make(map[string]*models.BedState),
 		timeout:       timeout,
@@ -135,7 +135,11 @@ func (bm *bedManagerImpl) GetBedState(bedID string) (*models.BedState, bool) {
 // StartWatchdog starts a background goroutine to monitor bed states and mark them as disconnected if they time out.
 func (bm *bedManagerImpl) StartWatchdog(ctx context.Context) {
 	go func() {
-		ticker := time.NewTicker(5 * time.Second)
+		tickDuration := bm.timeout / 2
+		if tickDuration == 0 {
+			tickDuration = 10 * time.Millisecond // fallback if timeout is very small for testing
+		}
+		ticker := time.NewTicker(tickDuration)
 		defer ticker.Stop()
 
 		for {
