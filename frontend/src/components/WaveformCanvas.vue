@@ -28,8 +28,10 @@ const MAX_BUFFER_SIZE = 2000;
 // Sweep/Erase Bar Variables
 let currentX = 0;
 let lastY = 0;
-const sweepSpeed = 2; // TWEAK THIS: Determines how many pixels the cursor moves horizontally per data point
-const eraseWidth = 20; // Width of the black box erasing old data ahead of the current cursor
+let fractionalIndex = 0.0;
+const sweepPixelsPerFrame = 2.0; // How many pixels the line moves per frame
+const pointsPerFrame = 30 / 60; // 30 points per second / 60 frames per second = 0.5 points per frame
+const eraseWidth = 30;
 let initialized = false;
 
 // Synchronize internal canvas resolution with CSS visual size
@@ -69,39 +71,65 @@ const draw = () => {
     return;
   }
 
-  const pointsToProcess = Math.min(buffer.length, 10); 
+  // If buffer is running extremely low or empty, just wait (don't draw)
+  // We need at least 2 points to interpolate safely
+  if (buffer.length < 2) {
+    animationFrameId = requestAnimationFrame(draw);
+    return;
+  }
 
-  if (pointsToProcess > 0) {
-    ctx.beginPath();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.lineJoin = 'round';
+  // Fallback: If buffer gets too large (e.g. tab was inactive), skip points to catch up
+  if (buffer.length > 60) {
+    const pointsToSkip = buffer.length - 30; // Keep a healthy buffer of 30
+    buffer.splice(0, pointsToSkip);
+    fractionalIndex = 0.0;
+  }
 
-    if (!initialized) {
-      lastY = mapValueToY(buffer[0] || 0, height);
-      ctx.moveTo(currentX, lastY);
-      initialized = true;
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+
+  if (!initialized) {
+    lastY = mapValueToY(buffer[0], height);
+    ctx.moveTo(currentX, lastY);
+    initialized = true;
+  } else {
+    ctx.moveTo(currentX, lastY);
+  }
+
+  // Advance the fractional index
+  fractionalIndex += pointsPerFrame;
+
+  // We only consume integer amounts from the buffer
+  const pointsToConsume = Math.floor(fractionalIndex);
+  if (pointsToConsume > 0) {
+    buffer.splice(0, pointsToConsume);
+    fractionalIndex -= pointsToConsume;
+  }
+
+  // Make sure we still have enough buffer after splicing
+  if (buffer.length >= 2) {
+    // Linear Interpolation between the current point and the next point
+    const p1 = buffer[0];
+    const p2 = buffer[1];
+
+    // fractionalIndex is always between 0.0 and 1.0 here
+    const interpolatedVal = p1 + (p2 - p1) * fractionalIndex;
+    const y = mapValueToY(interpolatedVal, height);
+
+    currentX += sweepPixelsPerFrame;
+    if (currentX >= width) {
+      currentX = 0;
+      ctx.moveTo(currentX, y);
     } else {
-      ctx.moveTo(currentX, lastY);
+      ctx.lineTo(currentX, y);
     }
-
-    for (let i = 0; i < pointsToProcess; i++) {
-      const val = buffer.shift() as number;
-      const y = mapValueToY(val, height);
-      
-      currentX += sweepSpeed;
-
-      if (currentX >= width) {
-        currentX = 0;
-        ctx.moveTo(currentX, y);
-      } else {
-        ctx.lineTo(currentX, y);
-      }
-      lastY = y;
-    }
+    lastY = y;
 
     ctx.stroke();
 
+    // Draw the erase bar
     ctx.fillStyle = '#000000';
     if (currentX + eraseWidth > width) {
       ctx.fillRect(currentX, 0, width - currentX, height);

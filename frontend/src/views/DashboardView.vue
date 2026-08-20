@@ -10,7 +10,7 @@
     <main class="dashboard-grid">
       <!-- For PoC, we are hardcoding the Bed ID matching our TCP fallback logic -->
       <!-- In production, we'd loop over Object.keys(vitalsStore.numerics) -->
-      <BedMonitorCard bed-id="127.0.0.1:59802" />
+      <BedMonitorCard bed-id="127.0.0.1:55214" />
     </main>
 
     <footer v-if="vitalsStore.lastError" class="error-banner">
