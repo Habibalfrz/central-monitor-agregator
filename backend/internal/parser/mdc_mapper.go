@@ -6,20 +6,13 @@ import "strings"
 // or vendor-specific variants) into standardized, human-readable canonical names.
 // It is strictly brand-agnostic.
 type MDCMapper struct {
-	// Exact matches for full standard MDC strings.
-	exactMap map[string]string
-	// Substring matches for when devices append custom suffixes or prefixes.
-	// Order matters: more specific substrings should come first if iterating.
-	// But for a simple approach, a map for partial lookup can be tricky without iteration.
-	// We'll use a map here for direct prefix/suffix fallback mapping.
+	exactMap    map[string]string
 	fallbackMap map[string]string
 }
 
 // NewMDCMapper initializes a new mapper with standard dictionaries.
 func NewMDCMapper() *MDCMapper {
-	// Standard MDC Codes (IEEE 11073-10101 Nomenclature)
 	exact := map[string]string{
-		// Numerics
 		"MDC_ECG_HEART_RATE":        "HR",
 		"MDC_PULS_OXIM_PULS_RATE":   "PR",
 		"MDC_PULS_OXIM_SAT_O2":      "SpO2",
@@ -33,7 +26,6 @@ func NewMDCMapper() *MDCMapper {
 		"MDC_PRESS_BLD_ART_DIA":     "ART_DIA",
 		"MDC_PRESS_BLD_ART_MEAN":    "ART_MEAN",
 
-		// Waveforms
 		"MDC_ECG_ELEC_POTL_I":   "ECG_I",
 		"MDC_ECG_ELEC_POTL_II":  "ECG_II",
 		"MDC_ECG_ELEC_POTL_III": "ECG_III",
@@ -44,8 +36,6 @@ func NewMDCMapper() *MDCMapper {
 		"MDC_PRESS_BLD_ART":     "ART_WAVE",
 	}
 
-	// Fallback mappings (if exact match fails, check if contains these substrings)
-	// Keyed by substring, value is canonical name.
 	fallback := map[string]string{
 		"HEART_RATE":  "HR",
 		"PULS_RATE":   "PR",
@@ -56,7 +46,7 @@ func NewMDCMapper() *MDCMapper {
 		"RESP_RATE":   "RR",
 		"TEMP":        "TEMP",
 		"CO2_ET":      "ETCO2",
-		"POTL_I":      "ECG_I", // generic catch for ECG I
+		"POTL_I":      "ECG_I",
 		"POTL_II":     "ECG_II",
 		"POTL_III":    "ECG_III",
 		"POTL_V":      "ECG_V",
@@ -70,25 +60,22 @@ func NewMDCMapper() *MDCMapper {
 	}
 }
 
-// Map returns the canonical name for a given raw MDC code.
-// Returns the original code if no match is found, to avoid data loss.
-func (m *MDCMapper) Map(rawCode string) string {
+// Map returns the canonical name and a boolean indicating if it was successfully mapped.
+// If unmapped, it returns the original code and false.
+func (m *MDCMapper) Map(rawCode string) (string, bool) {
 	if rawCode == "" {
-		return ""
+		return "", false
 	}
 
-	// 1. Try exact match
 	if val, ok := m.exactMap[rawCode]; ok {
-		return val
+		return val, true
 	}
 
-	// 2. Try substring matching (pragmatic approach for deviations)
 	for subStr, canonical := range m.fallbackMap {
 		if strings.Contains(rawCode, subStr) {
-			return canonical
+			return canonical, true
 		}
 	}
 
-	// 3. Unmapped fallback: return original or cleaned up version
-	return rawCode
+	return rawCode, false
 }

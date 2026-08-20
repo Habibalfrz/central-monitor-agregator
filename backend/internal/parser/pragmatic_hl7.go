@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -28,7 +29,11 @@ func NewPragmaticHL7Parser(fallbackBedID string) *PragmaticHL7Parser {
 // Parse extracts numerics and waveforms from a raw HL7 message payload.
 func (p *PragmaticHL7Parser) Parse(raw []byte) (ParseResult, error) {
 	msg := string(raw)
-	
+
+	msg = strings.TrimPrefix(msg, "\x0b")
+	msg = strings.TrimSuffix(msg, "\x1c\x0d")
+	msg = strings.TrimSuffix(msg, "\x1c")
+
 	// Normalize line breaks to simple newline '\n' to handle CR, CRLF, LF gracefully
 	msg = strings.ReplaceAll(msg, "\r\n", "\n")
 	msg = strings.ReplaceAll(msg, "\r", "\n")
@@ -78,7 +83,7 @@ func (p *PragmaticHL7Parser) Parse(raw []byte) (ParseResult, error) {
 			}
 		case "OBX":
 			// Parse Observation Result
-			p.parseOBX(fields, now, &numericValues, &waveforms, patientID, bedID)
+			p.parseOBX(segment, fields, now, &numericValues, &waveforms, patientID, bedID)
 		}
 	}
 
@@ -117,7 +122,7 @@ func (p *PragmaticHL7Parser) Parse(raw []byte) (ParseResult, error) {
 }
 
 // parseOBX extracts data from a single OBX segment.
-func (p *PragmaticHL7Parser) parseOBX(fields []string, timestamp time.Time, numericValues *map[string]float64, waveforms *[]models.Waveform, patientID, bedID string) {
+func (p *PragmaticHL7Parser) parseOBX(rawSegment string, fields []string, timestamp time.Time, numericValues *map[string]float64, waveforms *[]models.Waveform, patientID, bedID string) {
 	if len(fields) < 6 {
 		return // Not enough fields to hold an observation
 	}
@@ -131,9 +136,11 @@ func (p *PragmaticHL7Parser) parseOBX(fields []string, timestamp time.Time, nume
 	}
 
 	// 1. Map the raw Observation ID to canonical name
-	canonicalName := p.mapper.Map(obsIDRaw)
-	if canonicalName == "" {
-		canonicalName = "UNKNOWN"
+	canonicalName, isMapped := p.mapper.Map(obsIDRaw)
+	if !isMapped {
+		// Log the unmapped raw segment so developers can see what the monitor sent
+		log.Printf("[UNMAPPED OBX] Bed: %s | Sensor: %s | Raw Segment: %s\n", p.BedIDFallback, obsIDRaw, rawSegment)
+		canonicalName = "UNKNOWN_" + obsIDRaw // keep it distinct just in case
 	}
 
 	// 2. Extract Value based on type
@@ -150,18 +157,29 @@ func (p *PragmaticHL7Parser) parseOBX(fields []string, timestamp time.Time, nume
 				SignalType: canonicalName,
 				Values:     waveData,
 			})
+		} else if !isMapped {
+			// Failed to extract waveform from unmapped type
+			log.Printf("[PARSE FAIL] Bed: %s | Failed to extract waveform values | Raw Segment: %s\n", p.BedIDFallback, rawSegment)
 		}
 	} else if valueType == "NM" || isNumericPayload(obsValue) {
 		// Parse single float
 		if val, err := strconv.ParseFloat(strings.TrimSpace(obsValue), 64); err == nil {
 			(*numericValues)[canonicalName] = val
+		} else if !isMapped {
+			// Failed to extract numeric from unmapped type
+			log.Printf("[PARSE FAIL] Bed: %s | Failed to extract numeric value | Raw Segment: %s\n", p.BedIDFallback, rawSegment)
+		}
+	} else {
+		// Value type is something else (like String/ST) and not mapped
+		if !isMapped {
+			log.Printf("[UNHANDLED TYPE] Bed: %s | Type: %s | Raw Segment: %s\n", p.BedIDFallback, valueType, rawSegment)
 		}
 	}
 }
 
 // isWaveformPayload does a quick heuristic check to see if a string looks like an array of numbers.
 func isWaveformPayload(val string) bool {
-	return strings.Contains(val, ",") || strings.Contains(val, " ")
+	return strings.Contains(val, ",") || strings.Contains(val, " ") || strings.Contains(val, "^")
 }
 
 // isNumericPayload checks if a string is purely a number.
@@ -170,14 +188,14 @@ func isNumericPayload(val string) bool {
 	return err == nil
 }
 
-// parseWaveformData securely extracts an array of int32 from a string 
-// where numbers might be separated by commas or spaces.
+// parseWaveformData securely extracts an array of int32 from a string
+// where numbers might be separated by commas, spaces, or carets.
 func parseWaveformData(val string) []int32 {
 	var wavePoints []int32
-	
-	// Use FieldsFunc to split by either comma or space
+
+	// Use FieldsFunc to split by comma, space, or caret
 	tokens := strings.FieldsFunc(val, func(r rune) bool {
-		return r == ',' || r == ' '
+		return r == ',' || r == ' ' || r == '^'
 	})
 
 	for _, token := range tokens {

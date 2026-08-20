@@ -89,14 +89,22 @@ func main() {
 		for {
 			select {
 			case num := <-mainEventBus.Numerics:
+				event := models.Event{
+					Type:    models.EventTypeNumeric,
+					Numeric: &num,
+				}
 				select {
-				case hub.Broadcast <- num:
+				case hub.Broadcast <- event:
 				default:
 					log.Println("Warning: WebSocket broadcast channel full, dropping numeric")
 				}
 			case wave := <-mainEventBus.Waveforms:
+				event := models.Event{
+					Type:     models.EventTypeWaveform,
+					Waveform: &wave,
+				}
 				select {
-				case hub.Broadcast <- wave:
+				case hub.Broadcast <- event:
 				default:
 					log.Println("Warning: WebSocket broadcast channel full, dropping waveform")
 				}
