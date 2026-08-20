@@ -21,11 +21,11 @@ type bedManagerImpl struct {
 	states        map[string]*models.BedState
 	mu            sync.RWMutex
 	timeout       time.Duration
-	broadcastChan chan<- models.Event
+	broadcastChan chan<- interface{}
 }
 
 // NewBedManager creates a new BedManager.
-func NewBedManager(timeout time.Duration, broadcastChan chan<- models.Event) BedManager {
+func NewBedManager(timeout time.Duration, broadcastChan chan<- interface{}) BedManager {
 	return &bedManagerImpl{
 		states:        make(map[string]*models.BedState),
 		timeout:       timeout,
